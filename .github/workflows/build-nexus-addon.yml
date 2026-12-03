@@ -43,7 +43,7 @@ jobs:
         shell: bash
         working-directory: nexus-addon
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Create the release tag
         id: tag
@@ -76,7 +76,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gw2-arcdps-helper-nexus
           path: nexus-addon/build/Release/gw2-arcdps-helper.dll
@@ -84,7 +84,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.release.outputs.tag != ''
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           name: Nexus addon ${{ steps.release.outputs.tag }}
