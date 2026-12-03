@@ -37,6 +37,6 @@
     "@types/pg": "^8.11.10",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^7.0.2"
   }
 }
