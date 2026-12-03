@@ -22,7 +22,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "electron": "^44.0.0",
+    "electron": "^45.5.0",
     "electron-builder": "^26.0.0",
     "electron-vite": "^6.0.0",
     "lucide-react": "^1.84.0",
