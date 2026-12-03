@@ -32,7 +32,7 @@
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.7",
     "@types/multer": "^2.2.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.11.10",
     "drizzle-kit": "^0.31.11",
