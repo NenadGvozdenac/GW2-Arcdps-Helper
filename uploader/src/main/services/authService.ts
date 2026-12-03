@@ -15,9 +15,14 @@ const signOutListeners = new Set<() => void>();
 /** Called once a sign-in is confirmed by the backend (restored on start-up or a fresh login). */
 const signInListeners = new Set<() => void>();
 
+/** Writes the sign-in file in the background; a failed write only costs the sign-in after a restart. */
+function persist(write: Promise<void>): void {
+  write.catch((err) => logger.warn("Could not store the sign-in", err));
+}
+
 function signOut() {
   credentials = null;
-  credentialsRepository.clear();
+  persist(credentialsRepository.clear());
   stateStore.setUser(null);
   for (const l of signOutListeners) l();
 }
@@ -25,7 +30,7 @@ function signOut() {
 /** Stores a fresh sign-in (password or browser) and tells everyone who waits for one. */
 function signIn(apiUrl: string, token: string, user: BackendUser): void {
   credentials = { apiUrl, token, user };
-  credentialsRepository.save(credentials);
+  persist(credentialsRepository.save(credentials));
   stateStore.setUser(user);
   logger.info("Signed in", user.email);
   for (const l of signInListeners) l();
@@ -68,18 +73,18 @@ async function pollBrowserLogin(): Promise<void> {
 function applyUser(user: BackendUser): void {
   if (!credentials) return;
   credentials = { ...credentials, user };
-  credentialsRepository.save(credentials);
+  persist(credentialsRepository.save(credentials));
   stateStore.setUser(user);
 }
 
 export const authService = {
   /** Restores the saved sign-in and re-validates it in the background. */
-  restore(): void {
-    credentials = credentialsRepository.load();
+  async restore(): Promise<void> {
+    credentials = await credentialsRepository.load();
     // A sign-in made against another server (e.g. dev vs production) is not valid here.
     if (credentials && credentials.apiUrl !== environment.apiUrl) {
       credentials = null;
-      credentialsRepository.clear();
+      persist(credentialsRepository.clear());
     }
     if (!credentials) return;
     stateStore.setUser(credentials.user);

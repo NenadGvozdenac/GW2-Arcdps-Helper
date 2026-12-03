@@ -29,7 +29,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on("second-instance", showMainWindow);
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     // Required for Windows notifications. Windows also picks the taskbar icon by this id, and an unpackaged run
     // (`npm run dev`, electron.exe) registers a Start Menu "Electron.lnk" for it - so it must not share the installed
     // app's id, or the installed app gets the Electron icon in the taskbar.
@@ -46,7 +46,8 @@ if (!app.requestSingleInstanceLock()) {
       clearsService.stopRefreshing();
       clearsService.clear();
     });
-    authService.restore();
+    // Awaited: watch-on-startup below needs to know whether a sign-in was restored.
+    await authService.restore();
     registerIpc(getMainWindow);
     createMainWindow();
     createTray();

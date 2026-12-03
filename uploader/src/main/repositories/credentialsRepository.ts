@@ -4,31 +4,46 @@ import { createJsonStore } from "./jsonStore";
 
 const store = createJsonStore<StoredCredentials | null>("credentials.json", () => null);
 
+/** Writes run one after another, so a sign-out is never overwritten by an earlier save that finished later. */
+let pending: Promise<unknown> = Promise.resolve();
+function serialize<T>(task: () => Promise<T>): Promise<T> {
+  const run = pending.then(task, task);
+  pending = run.catch(() => undefined);
+  return run;
+}
+
 export const credentialsRepository = {
-  load(): Credentials | null {
+  async load(): Promise<Credentials | null> {
     const stored = store.read();
     if (!stored) return null;
     try {
-      const token = stored.encrypted
-        ? safeStorage.decryptString(Buffer.from(stored.token, "base64"))
-        : stored.token;
-      return { apiUrl: stored.apiUrl, user: stored.user, token };
+      let token = stored.token;
+      let reEncrypt = false;
+      if (stored.encrypted) {
+        const decrypted = await safeStorage.decryptStringAsync(Buffer.from(stored.token, "base64"));
+        token = decrypted.result;
+        reEncrypt = decrypted.shouldReEncrypt;
+      }
+      const credentials: Credentials = { apiUrl: stored.apiUrl, user: stored.user, token };
+      // The OS key was rotated or a stronger one is available: store the token again with it.
+      if (reEncrypt) void credentialsRepository.save(credentials).catch(() => undefined);
+      return credentials;
     } catch {
       return null; // e.g. copied to another Windows account — sign in again
     }
   },
 
-  save(credentials: Credentials): void {
-    const encrypted = safeStorage.isEncryptionAvailable();
-    store.write({
-      apiUrl: credentials.apiUrl,
-      user: credentials.user,
-      token: encrypted ? safeStorage.encryptString(credentials.token).toString("base64") : credentials.token,
-      encrypted,
+  save(credentials: Credentials): Promise<void> {
+    return serialize(async () => {
+      const encrypted = await safeStorage.isAsyncEncryptionAvailable();
+      const token = encrypted
+        ? (await safeStorage.encryptStringAsync(credentials.token)).toString("base64")
+        : credentials.token;
+      store.write({ apiUrl: credentials.apiUrl, user: credentials.user, token, encrypted });
     });
   },
 
-  clear(): void {
-    store.write(null);
+  clear(): Promise<void> {
+    return serialize(async () => store.write(null));
   },
 };
