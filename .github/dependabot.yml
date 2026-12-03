@@ -15,6 +15,10 @@ updates:
     labels: [dependencies, backend]
     commit-message:
       prefix: "chore(backend)"
+    ignore:
+      # TypeScript majors (e.g. 7, the native compiler) are adopted by hand.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       backend-minor-patch:
         update-types: [minor, patch]
@@ -30,6 +34,9 @@ updates:
     labels: [dependencies, frontend]
     commit-message:
       prefix: "chore(frontend)"
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       frontend-minor-patch:
         update-types: [minor, patch]
@@ -45,6 +52,9 @@ updates:
     labels: [dependencies, uploader]
     commit-message:
       prefix: "chore(uploader)"
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       uploader-minor-patch:
         update-types: [minor, patch]
@@ -56,6 +66,11 @@ updates:
       day: monday
       time: "06:00"
       timezone: Europe/Belgrade
+    ignore:
+      # Node majors are moved by hand, only to LTS releases (even numbers), together
+      # with the node-version in the workflows. Minor/patch updates still come in.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     labels: [dependencies, docker]
     commit-message:
       prefix: "chore(docker)"
