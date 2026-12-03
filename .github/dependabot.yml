@@ -19,6 +19,9 @@ updates:
       # TypeScript majors (e.g. 7, the native compiler) are adopted by hand.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # @types/node follows the Node runtime (22), not the latest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       backend-minor-patch:
         update-types: [minor, patch]
@@ -38,6 +41,9 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
     groups:
+      # Vite and its plugins must move together (peer ranges), so they share one PR.
+      frontend-vite:
+        patterns: ["vite", "@vitejs/*", "@tailwindcss/vite"]
       frontend-minor-patch:
         update-types: [minor, patch]
 
@@ -55,7 +61,13 @@ updates:
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # @types/node follows the Node runtime (22), not the latest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Vite, its plugins and electron-vite must move together (peer ranges), so they share one PR.
+      uploader-vite:
+        patterns: ["vite", "@vitejs/*", "@tailwindcss/vite", "electron-vite"]
       uploader-minor-patch:
         update-types: [minor, patch]
 
