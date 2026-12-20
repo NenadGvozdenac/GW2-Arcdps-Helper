@@ -45,8 +45,8 @@ session recording, also runs inside the game as a Nexus addon — see [nexus-add
 
 ## UI
 
-Both the web app and the desktop uploader use [shadcn/ui](https://ui.shadcn.com) (Radix + Tailwind CSS v4, "neutral" theme,
-dark mode) — the React counterpart of [spartan.ng](https://spartan.ng), which is Angular-only. Components live in
+Both the web app and the desktop uploader use [shadcn/ui](https://ui.shadcn.com) (Radix + Tailwind CSS v4, dark mode) —
+the React counterpart of [spartan.ng](https://spartan.ng), which is Angular-only. Components live in
 `presentation/components/ui` and the theme tokens in `presentation/styles.css` of each app.
 
 Add a component with `npx shadcn@latest add <name>` inside `frontend/` (see `components.json`) and copy it to

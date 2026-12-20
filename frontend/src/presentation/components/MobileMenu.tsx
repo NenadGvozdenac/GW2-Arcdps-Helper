@@ -19,7 +19,7 @@ import { NAV_SECTIONS } from "./navigation";
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:size-4",
-    isActive && "bg-accent text-accent-foreground",
+    isActive && "bg-glow/15 text-foreground shadow-[inset_2px_0_0_var(--glow)]",
   );
 
 /** Hamburger menu with every navigation option, shown instead of the top bar on phones. */

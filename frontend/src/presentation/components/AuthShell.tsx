@@ -15,7 +15,7 @@ interface Props {
 /** Centered card used by the sign-in and registration pages. */
 export default function AuthShell({ title, description, onSubmit, children, footer }: Props) {
   return (
-    <div className="grid min-h-svh place-items-center bg-[radial-gradient(ellipse_at_top,var(--color-muted),transparent_60%)] p-4">
+    <div className="grid min-h-svh place-items-center auth-glow p-4">
       <Card className="w-full max-w-sm">
         <form
           className="flex flex-col gap-6"

@@ -5,11 +5,11 @@ import { cn } from "@/presentation/lib/utils";
 
 /**
  * Charts of the dashboard and the admin overview, drawn as plain SVG. Colors are the dataviz categorical slots for the app's dark card
- * surface (#171717), validated as a set (CVD ΔE ≥ 9.4, normal ΔE ≥ 26.5, all ≥ 3:1): always used in this order, never
+ * surface (#130810), validated as a set (CVD ΔE ≥ 9.4, normal ΔE ≥ 26.5, all ≥ 3:1): always used in this order, never
  * cycled; a fourth series folds into "Other" (gray). Text never wears a series color.
  */
 export const SERIES = { s1: "#3987e5", s2: "#d95926", s3: "#199e70", other: "#898781" } as const;
-const INK = { muted: "#898781", grid: "#2c2c2a", axis: "#383835", surface: "#171717" } as const;
+const INK = { muted: "#a38e9b", grid: "#2e1a28", axis: "#4e2f44", surface: "#130810" } as const;
 
 export interface ChartSeries {
   name: string;

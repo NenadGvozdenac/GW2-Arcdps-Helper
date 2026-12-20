@@ -12,8 +12,8 @@ const LOGS = [
 export default function AddonPreview() {
   const { t } = useI18n();
   return (
-    <div className="landing-border overflow-hidden rounded-lg bg-[#1b1b1f]/95 font-sans shadow-2xl shadow-black/40" aria-hidden="true">
-      <div className="flex items-center gap-2 bg-[#2a2a31] px-3 py-1.5 text-xs font-medium">
+    <div className="overflow-hidden border border-glow/30 rounded-lg bg-popover/95 font-sans shadow-2xl shadow-black/40" aria-hidden="true">
+      <div className="flex items-center gap-2 bg-accent px-3 py-1.5 text-xs font-medium">
         {t("landing.addon.windowTitle")}
         <XIcon className="ml-auto size-3.5 text-muted-foreground" />
       </div>
@@ -23,9 +23,9 @@ export default function AddonPreview() {
           <span>{t("landing.addon.sessionName")}</span>
           <span className="font-mono text-muted-foreground">1:42:07</span>
         </div>
-        <div className="rounded bg-[#3a3a44] py-1.5 text-center">{t("landing.addon.stop")}</div>
+        <div className="rounded bg-glow/25 py-1.5 text-center">{t("landing.addon.stop")}</div>
         <div className="flex items-center gap-2 border-t border-white/10 pt-3">
-          <span className="grid size-3.5 place-items-center rounded-sm bg-[#3a3a44]">
+          <span className="grid size-3.5 place-items-center rounded-sm bg-glow/25">
             <CheckIcon className="size-3" />
           </span>
           {t("landing.addon.autoUpload")}

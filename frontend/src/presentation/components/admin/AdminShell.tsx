@@ -35,8 +35,8 @@ export default function AdminShell() {
   if (status === "signedOut") return <Navigate to="/admin/login" replace />;
 
   return (
-    <div className="flex min-h-svh flex-col md:flex-row">
-      <aside className="sticky top-0 z-20 flex shrink-0 flex-col gap-4 border-b bg-background/95 px-4 py-3 backdrop-blur md:h-svh md:w-60 md:border-r md:border-b-0 md:py-5">
+    <div className="page-glow flex min-h-svh flex-col md:flex-row">
+      <aside className="sticky top-0 z-20 flex shrink-0 flex-col gap-4 border-b bg-deep px-4 py-3 md:h-svh md:w-60 md:border-r md:border-b-0 md:py-5">
         <div className="flex items-center justify-between gap-2 md:flex-col md:items-stretch md:gap-4">
           <Link to="/admin" className="md:self-start">
             <Brand />
@@ -58,7 +58,7 @@ export default function AdminShell() {
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                  isActive && "bg-accent text-accent-foreground",
+                  isActive && "bg-glow/15 text-foreground shadow-[inset_2px_0_0_var(--glow)]",
                 )
               }
             >

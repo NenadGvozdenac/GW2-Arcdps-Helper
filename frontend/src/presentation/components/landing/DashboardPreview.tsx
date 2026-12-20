@@ -2,6 +2,8 @@ import { useI18n } from "../../../controllers/I18nController";
 import { Badge } from "@/presentation/components/ui/badge";
 import { cn } from "@/presentation/lib/utils";
 import { professionColor } from "../../utils/professionColors";
+import Brand from "../Brand";
+import { NAV_SECTIONS } from "../navigation";
 import { cmBadge, failBadge, successBadge } from "../ResultBadge";
 
 /** Illustrative data for the landing page — not a real account. */
@@ -38,6 +40,10 @@ const SQUAD = [
   { spec: "Mechanist", dps: 33.1 },
   { spec: "Firebrand", dps: 9.8 },
 ];
+const MAX_DPS = Math.max(...SQUAD.map((s) => s.dps));
+
+const panel = "rounded-xl border bg-popover/80 p-4";
+const panelTitle = "mb-3 text-sm text-muted-foreground";
 
 function ClearPills({ items }: { items: { short: string; cleared: number; total: number }[] }) {
   return (
@@ -62,88 +68,97 @@ function ClearPills({ items }: { items: { short: string; cleared: number; total:
   );
 }
 
+/** The signed-in app in small: its sidebar, the clears, today's logs and a squad's DPS. */
 export default function DashboardPreview() {
   const { t } = useI18n();
-  const maxDps = Math.max(...SQUAD.map((s) => s.dps));
 
   return (
-    <div className="relative" aria-hidden="true">
-      <div className="landing-border rounded-2xl bg-card/95 p-4 shadow-2xl shadow-black/40 sm:p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-destructive/70" />
-          <span className="size-2.5 rounded-full bg-warning/70" />
-          <span className="size-2.5 rounded-full bg-success/70" />
-          <span className="ml-3 text-xs font-medium text-muted-foreground">gw2-arcdps-helper</span>
-          <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-success" />
+    <div className="landing-frame" aria-hidden="true">
+      <div className="flex overflow-hidden rounded-xl border bg-background">
+        <div className="hidden w-60 shrink-0 flex-col gap-1 border-r bg-popover p-4 text-sm md:flex">
+          <div className="mb-4">
+            <Brand />
+          </div>
+          {NAV_SECTIONS.flat().map((n, i) => (
+            <span
+              key={n.to}
+              className={cn(
+                "flex items-center gap-2.5 rounded-md border border-transparent px-3 py-2 text-muted-foreground",
+                i === 0 && "bg-brand-fill text-white",
+              )}
+            >
+              <n.icon className="size-4 shrink-0" />
+              <span className="truncate">{t(n.label)}</span>
             </span>
-            {t("landing.preview.live")}
-          </span>
+          ))}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border bg-background/40 p-3">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">{t("landing.preview.weekly")}</p>
+        <div className="grid min-w-0 flex-1 content-start gap-3 p-3 sm:p-5 lg:grid-cols-[1.5fr_1fr]">
+          <div className={panel}>
+            <p className={panelTitle}>{t("landing.preview.weekly")}</p>
             <ClearPills items={WEEKLY} />
           </div>
-          <div className="rounded-xl border bg-background/40 p-3">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">{t("landing.preview.daily")} · CM</p>
+          <div className={panel}>
+            <p className={panelTitle}>{t("landing.preview.daily")} · CM</p>
             <ClearPills items={DAILY} />
           </div>
-        </div>
 
-        <div className="mt-3 rounded-xl border bg-background/40 p-3">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">{t("landing.preview.today")}</p>
-          <ul className="divide-y">
-            {LOGS.map((l) => (
-              <li key={l.boss} className="flex items-center gap-3 py-2 text-sm">
-                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[11px] font-bold">
-                  {l.boss.slice(0, 2)}
+          <div className={panel}>
+            <p className="mb-1 flex items-center justify-between text-sm text-muted-foreground">
+              {t("landing.preview.today")}
+              <span className="inline-flex items-center gap-1.5 text-xs text-success">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-success" />
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{l.boss}</span>
-                <span className="hidden text-xs text-muted-foreground sm:inline">{l.group}</span>
-                <span className="flex gap-1">
-                  <Badge variant="outline" className={l.kill ? successBadge : failBadge}>
-                    {l.kill ? t("common.kill") : `${t("common.wipe")} · ${l.hp}`}
-                  </Badge>
-                  {l.cm && (
-                    <Badge variant="outline" className={cmBadge}>
-                      {l.cm}
-                    </Badge>
-                  )}
-                </span>
-                <span className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground">{l.time}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Floating squad DPS card. */}
-      <div className="landing-border absolute -bottom-28 -left-4 hidden w-60 rounded-xl bg-card/95 p-3 shadow-xl shadow-black/40 md:block lg:-left-12">
-        <p className="mb-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
-          Ura · CM <span className="font-mono">DPS</span>
-        </p>
-        <ul className="space-y-1.5">
-          {SQUAD.map((s, i) => (
-            <li key={s.spec} className="flex items-center gap-2 text-[11px]">
-              <span className="w-16 truncate text-muted-foreground">{s.spec}</span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                <span
-                  className="block h-full origin-left rounded-full"
-                  style={{
-                    width: `${(s.dps / maxDps) * 100}%`,
-                    backgroundColor: professionColor(s.spec),
-                    animation: `landing-bar 1.2s ${0.4 + i * 0.12}s cubic-bezier(0.2,0.7,0.2,1) backwards`,
-                  }}
-                />
+                {t("landing.preview.live")}
               </span>
-              <span className="w-9 text-right font-mono tabular-nums">{s.dps}k</span>
-            </li>
-          ))}
-        </ul>
+            </p>
+            <ul className="divide-y">
+              {LOGS.map((l) => (
+                <li key={l.boss} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-medium">{l.boss}</span>
+                  <span className="hidden text-xs text-muted-foreground sm:inline">{l.group}</span>
+                  <span className="flex gap-1">
+                    <Badge variant="outline" className={l.kill ? successBadge : failBadge}>
+                      {l.kill ? t("common.kill") : `${t("common.wipe")} · ${l.hp}`}
+                    </Badge>
+                    {l.cm && (
+                      <Badge variant="outline" className={cmBadge}>
+                        {l.cm}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">{l.time}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={panel}>
+            <p className={cn(panelTitle, "flex justify-between")}>
+              Ura · CM <span>DPS</span>
+            </p>
+            <ul className="space-y-3.5">
+              {SQUAD.map((s, i) => (
+                <li key={s.spec} className="flex items-center gap-2.5 text-xs">
+                  <span className="w-18 truncate text-muted-foreground">{s.spec}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                    <span
+                      className="block h-full origin-left rounded-full"
+                      style={{
+                        width: `${(s.dps / MAX_DPS) * 100}%`,
+                        backgroundColor: professionColor(s.spec),
+                        animation: `landing-bar 1.2s ${0.4 + i * 0.12}s cubic-bezier(0.2,0.7,0.2,1) backwards`,
+                      }}
+                    />
+                  </span>
+                  <span className="w-9 text-right tabular-nums">{s.dps}k</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );

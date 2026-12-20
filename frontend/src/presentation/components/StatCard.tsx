@@ -14,7 +14,7 @@ export default function StatCard({ label, value, tone, mono }: Props) {
       <CardContent className="px-5">
         <div
           className={cn(
-            "text-2xl font-semibold tracking-tight",
+            "font-heading text-3xl font-medium tracking-tight",
             tone === "success" && "text-success",
             tone === "fail" && "text-destructive",
             mono && "font-mono tabular-nums",

@@ -119,7 +119,6 @@ export const de: Messages = {
       live: "live",
     },
     how: {
-      eyebrow: "So funktioniert's",
       title: "Vom beendeten Kampf automatisch in dein Dashboard",
       subtitle: "Vier Schritte — und nach der ersten Einrichtung musst du nie wieder daran denken.",
       step1Title: "Spiel mit ArcDPS",
@@ -135,7 +134,6 @@ export const de: Messages = {
         "Wir lesen diesen Bericht, erkennen Flügel, Fraktal oder Strike und speichern eine Zusammenfassung in deinem Konto. Dein Dashboard aktualisiert sich innerhalb von 30 Sekunden.",
     },
     features: {
-      eyebrow: "Funktionen",
       title: "Alles, was du nach dem Reset wissen willst",
       clearsTitle: "Wöchentliche & tägliche Clears",
       clearsBody:

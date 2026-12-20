@@ -1,11 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/outfit";
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui "neutral" theme (the same design system spartan.ng uses). The app runs in dark mode (<html class="dark">). */
+/* shadcn/ui tokens. The app runs in dark mode (<html class="dark">); the light values are shadcn's "neutral" defaults. */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -32,27 +34,38 @@
 .dark {
   /* The browser's own controls (number spinners, scrollbars, date pickers) in their dark look too. */
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* The app's magenta red, as a hue: every surface, line and light below and in the landing page is made from it.
+     `primary` is the light shade of links, marks and tints; filled buttons use the gradient of .bg-brand-fill with white
+     text instead. */
+  --tone: 340;
+  --deep: oklch(0.11 0.018 var(--tone));
+  --glow: oklch(0.74 0.17 var(--tone));
+  --background: oklch(0.12 0.02 var(--tone));
+  --foreground: oklch(0.975 0.006 var(--tone));
+  --card: oklch(0.155 0.025 var(--tone));
+  --card-foreground: oklch(0.975 0.006 var(--tone));
+  --popover: oklch(0.17 0.028 var(--tone));
+  --popover-foreground: oklch(0.975 0.006 var(--tone));
+  --primary: oklch(0.78 0.145 var(--tone));
+  --primary-foreground: oklch(0.15 0.03 var(--tone));
+  --secondary: oklch(0.235 0.045 var(--tone));
+  --secondary-foreground: oklch(0.975 0.006 var(--tone));
+  --muted: oklch(0.22 0.038 var(--tone));
+  --muted-foreground: oklch(0.745 0.035 var(--tone));
+  --accent: oklch(0.265 0.065 var(--tone));
+  --accent-foreground: oklch(0.975 0.006 var(--tone));
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(0.8 0.1 var(--tone) / 15%);
+  --input: oklch(0.8 0.1 var(--tone) / 21%);
+  --ring: var(--glow);
   --success: oklch(0.765 0.177 163.223);
   --warning: oklch(0.828 0.189 84.429);
-  --cm: oklch(0.714 0.203 305.504);
+  --cm: oklch(0.754 0.163 305.504);
+}
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Outfit Variable", "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -81,6 +94,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-cm: var(--cm);
+  --color-deep: var(--deep);
+  --color-glow: var(--glow);
 }
 
 @layer base {
@@ -89,6 +104,52 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  [data-slot="card-title"],
+  [data-slot="dialog-title"],
+  [data-slot="sheet-title"],
+  [data-slot="alert-dialog-title"] {
+    font-family: var(--font-heading);
+  }
+}
+
+/* ---------- Shared pieces of the look ---------- */
+@layer components {
+  /* Filled buttons: a gradient, darker at the top left. White on it is 5:1 or more. */
+  .bg-brand-fill {
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: linear-gradient(135deg, oklch(0.4 0.155 var(--tone)), oklch(0.54 0.195 var(--tone)));
+    box-shadow: inset -6px -3px 14px oklch(0.36 0.14 var(--tone) / 80%);
+    color: #fff;
+  }
+  .bg-brand-fill:hover {
+    background: linear-gradient(135deg, oklch(0.44 0.17 var(--tone)), oklch(0.56 0.2 var(--tone)));
+  }
+
+  /* App-icon tile behind the logo and the landing page's icons. */
+  .brand-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: linear-gradient(oklch(0.62 0.2 var(--tone)), oklch(0.4 0.155 var(--tone)));
+    box-shadow:
+      inset -1px 1px 0 rgb(255 255 255 / 23%),
+      inset 1px 1px 0 rgb(255 255 255 / 23%);
+    color: #fff;
+  }
+
+  /* Still light at the top of a page (no blur filter or animation: those flicker under a translucent header). */
+  .page-glow {
+    background-image: radial-gradient(58rem 24rem at 62% -9rem, oklch(0.55 0.2 var(--tone) / 30%), transparent 72%);
+    background-repeat: no-repeat;
+  }
+  .auth-glow {
+    background-image:
+      radial-gradient(46rem 30rem at 12% 108%, oklch(0.52 0.19 var(--tone) / 55%), transparent 70%),
+      radial-gradient(46rem 30rem at 88% 108%, oklch(0.52 0.19 var(--tone) / 55%), transparent 70%);
   }
 }
 
@@ -106,6 +167,10 @@ html {
   scroll-behavior: smooth;
   /* Always reserve the scrollbar's space, so centred content doesn't shift when a page becomes scrollable. */
   scrollbar-gutter: stable;
+}
+/* The sign-in pages are lit up to the right edge: the reserved space would stay a dark strip there. */
+html:has(.auth-glow) {
+  scrollbar-gutter: auto;
 }
 ::-webkit-scrollbar {
   width: 10px;
@@ -132,60 +197,92 @@ html {
 
 /* ---------- Landing page ---------- */
 .landing {
-  --brand: oklch(0.7 0.2 340);
-  --brand-2: oklch(0.68 0.2 295);
-  --brand-3: oklch(0.82 0.15 75);
+  --brand: var(--primary);
 }
 
-/* Faint grid that fades out towards the edges. */
-.landing-grid {
+/* A few faint stars behind the hero, repeated. */
+.landing-stars {
   background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+    radial-gradient(1px 1px at 22px 38px, #fff, transparent),
+    radial-gradient(1px 1px at 118px 154px, oklch(0.87 0.08 var(--tone)), transparent),
+    radial-gradient(1.4px 1.4px at 204px 72px, oklch(0.78 0.145 var(--tone)), transparent),
+    radial-gradient(1px 1px at 262px 226px, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 66px 268px, oklch(0.78 0.145 var(--tone)), transparent),
+    radial-gradient(1px 1px at 318px 118px, oklch(0.87 0.08 var(--tone)), transparent);
+  background-size: 340px 300px;
+  mask-image: radial-gradient(ellipse 62% 70% at 50% 45%, black, transparent);
+  opacity: 0.45;
 }
 
-.landing-glow {
+/* Two lights behind the top corners of the hero's dashboard, dark between them. */
+.landing-hero-glow {
+  --glow-width: 32%;
   background:
-    radial-gradient(40% 50% at 30% 20%, color-mix(in oklch, var(--brand) 35%, transparent), transparent 70%),
-    radial-gradient(35% 45% at 75% 30%, color-mix(in oklch, var(--brand-2) 30%, transparent), transparent 70%);
-  filter: blur(40px);
-  animation: landing-breathe 9s ease-in-out infinite alternate;
+    radial-gradient(var(--glow-width) 36% at 25% 43%, oklch(0.6 0.23 var(--tone) / 90%), oklch(0.47 0.19 var(--tone) / 48%) 46%, transparent 74%),
+    radial-gradient(var(--glow-width) 36% at 75% 43%, oklch(0.6 0.23 var(--tone) / 90%), oklch(0.47 0.19 var(--tone) / 48%) 46%, transparent 74%);
 }
-
-.landing-gradient-text {
-  background: linear-gradient(100deg, var(--brand), var(--brand-2) 45%, var(--brand-3) 90%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: landing-shimmer 8s linear infinite;
-}
-
-/* Card with a gradient hairline border. In a layer so utilities like `absolute` still win. */
-@layer components {
-  .landing-border {
-    position: relative;
-    isolation: isolate;
+@media (width < 48rem) {
+  .landing-hero-glow {
+    --glow-width: 62%;
   }
 }
-.landing-border::before {
+
+.landing-frame {
+  border-radius: 1.25rem;
+  background: oklch(0.72 0.15 var(--tone) / 24%);
+  padding: 0.75rem;
+}
+
+/* Glowing line between sections. */
+.landing-line {
+  position: relative;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, oklch(0.76 0.16 var(--tone)) 26%, oklch(0.8 0.14 var(--tone)) 70%, transparent);
+}
+.landing-line::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    140deg,
-    color-mix(in oklch, var(--brand) 60%, transparent),
-    transparent 40%,
-    transparent 60%,
-    color-mix(in oklch, var(--brand-2) 55%, transparent)
-  );
-  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-  mask-composite: exclude;
+  background: inherit;
+  filter: blur(11px);
+}
+
+/* Card with a picture: lit from its lower corners, so the text above stays on the dark part. */
+.landing-lit {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(60% 55% at 0% 100%, oklch(0.58 0.21 calc(var(--tone) + 15) / 50%), transparent),
+    radial-gradient(60% 55% at 100% 100%, oklch(0.58 0.21 calc(var(--tone) + 15) / 50%), transparent),
+    radial-gradient(70% 45% at 50% 62%, oklch(0.42 0.17 calc(var(--tone) - 25) / 42%), transparent),
+    var(--deep);
+}
+
+/* Panel behind an app preview, with light falling across it. */
+.landing-stage {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    linear-gradient(128deg, transparent 52%, oklch(0.65 0.21 var(--tone) / 72%) 52.2%, oklch(0.45 0.18 var(--tone) / 35%) 74%, transparent 74.2%),
+    radial-gradient(70% 60% at 0% 100%, oklch(0.58 0.21 calc(var(--tone) + 15) / 42%), transparent),
+    radial-gradient(80% 60% at 60% 0%, oklch(0.42 0.17 calc(var(--tone) - 25) / 35%), transparent),
+    var(--deep);
+}
+.landing-stage-flip {
+  background:
+    linear-gradient(232deg, transparent 52%, oklch(0.65 0.21 var(--tone) / 72%) 52.2%, oklch(0.45 0.18 var(--tone) / 35%) 74%, transparent 74.2%),
+    radial-gradient(70% 60% at 100% 100%, oklch(0.58 0.21 calc(var(--tone) + 15) / 42%), transparent),
+    radial-gradient(80% 60% at 40% 0%, oklch(0.42 0.17 calc(var(--tone) - 25) / 35%), transparent),
+    var(--deep);
+}
+
+/* Light around the logo in the closing panel. */
+.landing-cta {
+  background:
+    radial-gradient(15rem 13rem at 50% 7rem, oklch(0.55 0.22 var(--tone) / 45%), transparent),
+    radial-gradient(22rem 22rem at 100% 0%, oklch(0.55 0.2 var(--tone) / 22%), transparent),
+    radial-gradient(22rem 22rem at 0% 100%, oklch(0.55 0.2 var(--tone) / 22%), transparent),
+    var(--deep);
 }
 
 /* Dashes travelling along the "how it works" pipeline. */
@@ -209,13 +306,6 @@ html {
   transform: none;
 }
 
-@keyframes landing-breathe {
-  from { opacity: 0.7; transform: scale(1); }
-  to { opacity: 1; transform: scale(1.08); }
-}
-@keyframes landing-shimmer {
-  to { background-position: 200% center; }
-}
 @keyframes landing-flow {
   to { background-position: 14px 0; }
 }

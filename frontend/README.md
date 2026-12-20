@@ -3,7 +3,7 @@
 React web app for GW2 ArcDPS Helper: sign in, paste dps.report links, and track raid wings, fractal CMs and strikes
 (weekly/daily clears, kills, wipes, best times, per-log player DPS).
 
-**React 19 + TypeScript + Vite + React Router**, styled with **shadcn/ui** (Radix + Tailwind CSS v4, dark "neutral"
+**React 19 + TypeScript + Vite + React Router**, styled with **shadcn/ui** (Radix + Tailwind CSS v4, dark
 theme — the React counterpart of spartan.ng). English and Serbian UI.
 
 Talks to the backend in `../backend`; logs sent by the desktop uploader (`../uploader`) show up automatically.
@@ -63,7 +63,7 @@ src/
     ├── components/    shared components (+ ui/ = shadcn/ui primitives)
     ├── lib/utils.ts   cn() class-name helper
     ├── utils/         formatting, error translation, profession colours
-    └── styles.css     Tailwind + theme tokens
+    └── styles.css     Tailwind + theme tokens (every colour is made from one hue, `--tone`)
 ```
 
 Dependency direction: `presentation → controllers → services → repositories / storage → config`. Pages and components

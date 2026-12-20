@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
   BellIcon,
-  CalendarClockIcon,
   ChevronDownIcon,
   CircleDotIcon,
   ClipboardPasteIcon,
@@ -16,7 +15,7 @@ import {
   KeyRoundIcon,
   LayersIcon,
   LayoutDashboardIcon,
-  MessageSquareIcon,
+  MonitorIcon,
   MousePointerClickIcon,
   RadioIcon,
   RefreshCwIcon,
@@ -37,10 +36,12 @@ import type { Downloads } from "../../domain/types/release.types";
 import type { TranslationKey } from "../../i18n/i18n.types";
 import { Button } from "@/presentation/components/ui/button";
 import { cn } from "@/presentation/lib/utils";
-import Brand from "../components/Brand";
+import Brand, { LogoMark } from "../components/Brand";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import AddonPreview from "../components/landing/AddonPreview";
 import DashboardPreview from "../components/landing/DashboardPreview";
+import DiscordPreview from "../components/landing/DiscordPreview";
+import SessionPreview from "../components/landing/SessionPreview";
 import UploaderPreview from "../components/landing/UploaderPreview";
 
 const STEPS: { icon: LucideIcon; title: TranslationKey; body: TranslationKey }[] = [
@@ -50,17 +51,21 @@ const STEPS: { icon: LucideIcon; title: TranslationKey; body: TranslationKey }[]
   { icon: LayoutDashboardIcon, title: "landing.how.step4Title", body: "landing.how.step4Body" },
 ];
 
-const FEATURES: { icon: LucideIcon; title: TranslationKey; body: TranslationKey; wide?: boolean }[] = [
-  { icon: TrophyIcon, title: "landing.features.clearsTitle", body: "landing.features.clearsBody", wide: true },
+/** The two with a picture. */
+const HIGHLIGHTS: { title: TranslationKey; body: TranslationKey; Preview: ComponentType }[] = [
+  { title: "landing.features.sessionsTitle", body: "landing.features.sessionsBody", Preview: SessionPreview },
+  { title: "landing.features.discordTitle", body: "landing.features.discordBody", Preview: DiscordPreview },
+];
+
+const FEATURES: { icon: LucideIcon; title: TranslationKey; body: TranslationKey }[] = [
+  { icon: TrophyIcon, title: "landing.features.clearsTitle", body: "landing.features.clearsBody" },
+  { icon: UsersIcon, title: "landing.features.squadTitle", body: "landing.features.squadBody" },
   { icon: LayersIcon, title: "landing.features.catalogueTitle", body: "landing.features.catalogueBody" },
-  { icon: SparklesIcon, title: "landing.features.cmTitle", body: "landing.features.cmBody" },
   { icon: TimerIcon, title: "landing.features.recordsTitle", body: "landing.features.recordsBody" },
-  { icon: UsersIcon, title: "landing.features.squadTitle", body: "landing.features.squadBody", wide: true },
+  { icon: SparklesIcon, title: "landing.features.cmTitle", body: "landing.features.cmBody" },
   { icon: HistoryIcon, title: "landing.features.historyTitle", body: "landing.features.historyBody" },
-  { icon: RadioIcon, title: "landing.features.liveTitle", body: "landing.features.liveBody", wide: true },
-  { icon: ClipboardPasteIcon, title: "landing.features.pasteTitle", body: "landing.features.pasteBody", wide: true },
-  { icon: CalendarClockIcon, title: "landing.features.sessionsTitle", body: "landing.features.sessionsBody", wide: true },
-  { icon: MessageSquareIcon, title: "landing.features.discordTitle", body: "landing.features.discordBody" },
+  { icon: RadioIcon, title: "landing.features.liveTitle", body: "landing.features.liveBody" },
+  { icon: ClipboardPasteIcon, title: "landing.features.pasteTitle", body: "landing.features.pasteBody" },
   { icon: Share2Icon, title: "landing.features.shareTitle", body: "landing.features.shareBody" },
 ];
 
@@ -141,13 +146,79 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
   );
 }
 
-function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
+const headingClass = "text-3xl leading-tight font-normal text-balance sm:text-[2.625rem]";
+
+function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-      <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-[var(--brand)] uppercase">{eyebrow}</p>
-      <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
-      {subtitle && <p className="mt-4 text-muted-foreground text-pretty">{subtitle}</p>}
+    <Reveal className="mx-auto mb-14 max-w-3xl text-center">
+      <h2 className={headingClass}>{title}</h2>
+      {subtitle && <p className="mx-auto mt-4 max-w-xl text-muted-foreground text-pretty">{subtitle}</p>}
     </Reveal>
+  );
+}
+
+/** The glowing line between two sections. */
+function GlowLine() {
+  return <div className="landing-line mx-auto max-w-6xl" aria-hidden="true" />;
+}
+
+interface AppSectionProps {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  title: string;
+  body: string;
+  points: { icon: LucideIcon; text: TranslationKey }[];
+  url: string;
+  download: string;
+  hint: string;
+  /** The preview on the right instead of the left. */
+  flip?: boolean;
+  preview: ReactNode;
+  /** Under the download button. */
+  children: ReactNode;
+}
+
+/** The uploader and the addon: its preview on a lit panel, beside what it does and its download. */
+function AppSection({ id, icon: Icon, label, title, body, points, url, download, hint, flip, preview, children }: AppSectionProps) {
+  const { t } = useI18n();
+  return (
+    <section id={id} className="scroll-mt-20 px-4 py-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <Reveal className={cn(flip && "lg:order-last")}>
+          <div className={cn("landing-stage grid min-h-96 grid-cols-1 place-items-center p-5 sm:p-10 lg:min-h-[34rem]", flip && "landing-stage-flip")}>
+            <div className="w-full max-w-md">{preview}</div>
+          </div>
+        </Reveal>
+        <Reveal delay={120}>
+          <p className="mb-5 flex items-center gap-3">
+            <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background">
+              <Icon className="size-4.5" />
+            </span>
+            {label}
+          </p>
+          <h2 className={headingClass}>{title}</h2>
+          <p className="mt-4 text-muted-foreground text-pretty">{body}</p>
+          <ul className="mt-7 space-y-3.5">
+            {points.map((p) => (
+              <li key={p.text} className="flex items-start gap-3 text-[15px]">
+                <p.icon className="mt-0.5 size-4.5 shrink-0 text-[var(--brand)]" />
+                {t(p.text)}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Button asChild size="lg">
+              <a href={url}>
+                <DownloadIcon /> {download}
+              </a>
+            </Button>
+            <span className="text-sm text-muted-foreground">{hint}</span>
+          </div>
+          <p className="mt-6 text-sm text-muted-foreground text-pretty">{children}</p>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -166,10 +237,10 @@ export default function LandingPage() {
   return (
     <div className="landing relative min-h-svh overflow-x-clip">
       {/* ---------- Nav ---------- */}
-      <header className="sticky top-0 z-30 border-b border-transparent bg-background/80 backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <Link to="/">
-            <Brand />
+            <Brand phoneCompact />
           </Link>
           <nav className="hidden flex-1 justify-center gap-1 md:flex">
             {(
@@ -183,7 +254,7 @@ export default function LandingPage() {
               <a
                 key={href}
                 href={href}
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="rounded-md px-4 py-2 text-[15px] transition-colors hover:text-[var(--brand)]"
               >
                 {t(label)}
               </a>
@@ -194,7 +265,7 @@ export default function LandingPage() {
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/login">{t("landing.nav.signIn")}</Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild variant="outline" className="rounded-lg">
               <Link to="/register">{t("landing.nav.getStarted")}</Link>
             </Button>
           </div>
@@ -202,85 +273,75 @@ export default function LandingPage() {
       </header>
 
       {/* ---------- Hero ---------- */}
-      <section className="relative">
-        {/* No glow here: under the translucent sticky header it showed up as a flickering purple band. */}
-        <div className="landing-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-4 pt-16 pb-24 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-32">
-          <div>
-            <Reveal>
-              <p className="mb-6 inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
-                <span className="size-1.5 rounded-full bg-[var(--brand)]" />
-                {t("landing.hero.eyebrow")}
-              </p>
-            </Reveal>
-            <Reveal delay={80}>
-              <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                {t("landing.hero.titleBefore")}{" "}
-                <span className="landing-gradient-text">{t("landing.hero.titleHighlight")}</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={160}>
-              <p className="mt-6 max-w-xl text-lg text-muted-foreground text-pretty">{t("landing.hero.subtitle")}</p>
-            </Reveal>
-            <Reveal delay={240} className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="shadow-lg shadow-[var(--brand)]/20">
-                <Link to="/register">
-                  {t("landing.hero.primary")} <ArrowRightIcon />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#how">{t("landing.hero.secondary")}</a>
-              </Button>
-            </Reveal>
-            <Reveal delay={280} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <span>{t("landing.hero.download")}</span>
-              <a href={uploaderUrl} className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-[var(--brand)]">
-                <DownloadIcon className="size-4" /> {t("landing.hero.downloadUploader")}
-              </a>
-              <a href={addonUrl} className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-[var(--brand)]">
-                <Gamepad2Icon className="size-4" /> {t("landing.hero.downloadAddon")}
-              </a>
-            </Reveal>
-            <Reveal delay={320}>
-              <dl className="mt-12 grid max-w-lg grid-cols-4 gap-4 border-t pt-6">
-                {stats.map((s) => (
-                  <div key={s.label}>
-                    <dt className="sr-only">{t(s.label)}</dt>
-                    <dd className="text-2xl font-semibold tabular-nums">{s.value}</dd>
-                    <dd className="text-xs text-muted-foreground">{t(s.label)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-          </div>
-          <Reveal delay={200}>
+      <section className="relative px-4 pt-14 pb-20 sm:pt-16">
+        <div className="landing-stars pointer-events-none absolute inset-x-0 top-0 h-[46rem]" />
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+          <Reveal>
+            <span className="brand-tile mb-7 size-19 rounded-2xl shadow-[0_6px_0_oklch(0.28_0.11_var(--tone))]">
+              <LogoMark className="size-14" />
+            </span>
+          </Reveal>
+          <Reveal delay={80}>
+            <h1 className="text-[2.5rem] leading-[1.2] font-normal text-balance sm:text-6xl sm:leading-[1.25]">
+              {t("landing.hero.titleBefore")} <span className="sm:block">{t("landing.hero.titleHighlight")}</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={160}>
+            <p className="mt-4 max-w-xl text-foreground/80 text-pretty">{t("landing.hero.subtitle")}</p>
+          </Reveal>
+          <Reveal delay={240} className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" variant="outline">
+              <a href="#how">{t("landing.hero.secondary")}</a>
+            </Button>
+            <Button asChild size="lg">
+              <Link to="/register">
+                {t("landing.hero.primary")} <ArrowRightIcon />
+              </Link>
+            </Button>
+          </Reveal>
+        </div>
+
+        <div className="relative mx-auto mt-20 max-w-6xl">
+          <div className="landing-hero-glow pointer-events-none absolute -inset-x-[12vw] -top-72 -bottom-28" />
+          <Reveal delay={200} className="relative">
             <DashboardPreview />
           </Reveal>
         </div>
+
+        <Reveal className="relative mx-auto mt-16 max-w-4xl text-center">
+          <p className="font-heading text-xl text-balance sm:text-2xl">{t("landing.hero.eyebrow")}</p>
+          <dl className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse">
+                <dt className="text-sm text-muted-foreground">{t(s.label)}</dt>
+                <dd className="font-heading text-5xl tabular-nums text-[var(--brand)]">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </section>
 
+      <GlowLine />
+
       {/* ---------- How it works ---------- */}
-      <section id="how" className="relative scroll-mt-20 border-t bg-card/20 py-24">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading
-            eyebrow={t("landing.how.eyebrow")}
-            title={t("landing.how.title")}
-            subtitle={t("landing.how.subtitle")}
-          />
-          <ol className="relative grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <section id="how" className="scroll-mt-20 px-4 py-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading title={t("landing.how.title")} subtitle={t("landing.how.subtitle")} />
+          <ol className="relative grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
             {/* Animated connector behind the step icons (desktop). */}
             <div className="landing-flow pointer-events-none absolute top-7 right-[12.5%] left-[12.5%] hidden h-0.5 opacity-60 lg:block" />
             {STEPS.map((s, i) => (
               <li key={s.title}>
                 <Reveal delay={i * 120} className="relative flex h-full flex-col items-center text-center">
-                  <span className="landing-border relative z-10 mb-5 grid size-14 place-items-center rounded-2xl bg-card shadow-lg shadow-black/30">
-                    <s.icon className="size-6 text-[var(--brand)]" />
-                    <span className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background">
-                      {i + 1}
+                  <span className="relative z-10 mb-5 bg-background px-4">
+                    <span className="brand-tile size-14 rounded-xl">
+                      <s.icon className="size-7" />
                     </span>
                   </span>
-                  <h3 className="mb-2 font-semibold">{t(s.title)}</h3>
-                  <p className="text-sm text-muted-foreground text-pretty">{t(s.body)}</p>
+                  <h3 className="mb-2 text-xl font-normal text-balance">
+                    {i + 1}. {t(s.title)}
+                  </h3>
+                  <p className="text-[15px] text-muted-foreground text-pretty">{t(s.body)}</p>
                 </Reveal>
               </li>
             ))}
@@ -288,20 +349,36 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <GlowLine />
+
       {/* ---------- Features ---------- */}
-      <section id="features" className="scroll-mt-20 py-24">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading eyebrow={t("landing.features.eyebrow")} title={t("landing.features.title")} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="features" className="scroll-mt-20 px-4 py-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading title={t("landing.features.title")} />
+          <div className="mb-6 grid gap-6 lg:grid-cols-2">
+            {HIGHLIGHTS.map(({ title, body, Preview }, i) => (
+              <Reveal key={title} delay={i * 90}>
+                <div className="landing-lit flex h-full flex-col gap-8 p-6 sm:p-7">
+                  <div>
+                    <h3 className="mb-2 text-2xl font-normal">{t(title)}</h3>
+                    <p className="text-[15px] text-foreground/80 text-pretty">{t(body)}</p>
+                  </div>
+                  <div className="mt-auto">
+                    <Preview />
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 4) * 90} className={cn(f.wide && "lg:col-span-2")}>
-                <div className="group relative h-full overflow-hidden rounded-2xl border bg-card/60 p-6 transition-colors hover:border-[var(--brand)]/40">
-                  <div className="pointer-events-none absolute -top-20 -right-20 size-40 rounded-full bg-[var(--brand)]/0 blur-3xl transition-colors duration-500 group-hover:bg-[var(--brand)]/20" />
-                  <span className="mb-4 grid size-10 place-items-center rounded-xl bg-[var(--brand)]/10 text-[var(--brand)]">
-                    <f.icon className="size-5" />
+              <Reveal key={f.title} delay={(i % 3) * 90} className={cn(i === FEATURES.length - 1 && "sm:max-lg:col-span-2")}>
+                <div className="flex h-full flex-col items-center rounded-xl border bg-deep px-7 py-8 text-center">
+                  <span className="brand-tile mb-4 size-13 rounded-lg">
+                    <f.icon className="size-6.5" />
                   </span>
-                  <h3 className="mb-2 font-semibold">{t(f.title)}</h3>
-                  <p className="text-sm text-muted-foreground text-pretty">{t(f.body)}</p>
+                  <h3 className="mb-2.5 text-[1.375rem] leading-snug font-normal text-balance">{t(f.title)}</h3>
+                  <p className="text-[15px] text-muted-foreground text-pretty">{t(f.body)}</p>
                 </div>
               </Reveal>
             ))}
@@ -309,105 +386,59 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Uploader ---------- */}
-      <section id="uploader" className="relative scroll-mt-20 overflow-hidden border-y bg-card/20 py-24">
-        <div className="landing-glow pointer-events-none absolute -right-40 top-10 h-96 w-[40rem] opacity-60" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 lg:grid-cols-2">
-          <Reveal>
-            <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-[var(--brand)] uppercase">
-              {t("landing.uploader.eyebrow")}
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {t("landing.uploader.title")}
-            </h2>
-            <p className="mt-4 text-muted-foreground text-pretty">{t("landing.uploader.body")}</p>
-            <ul className="mt-8 space-y-3">
-              {UPLOADER_POINTS.map((p) => (
-                <li key={p.text} className="flex items-start gap-3 text-sm">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[var(--brand)]/10 text-[var(--brand)]">
-                    <p.icon className="size-3.5" />
-                  </span>
-                  {t(p.text)}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg">
-                <a href={uploaderUrl}>
-                  <DownloadIcon /> {t("landing.uploader.download")}
-                </a>
-              </Button>
-              <span className="text-xs text-muted-foreground">
-                {uploaderVersion && `v${uploaderVersion} · `}
-                {t("landing.uploader.downloadHint")}
-              </span>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">
-              {t("landing.uploader.addonTeaser")}{" "}
-              <a href="#addon" className="inline-flex items-center gap-1 font-medium text-foreground hover:text-[var(--brand)]">
-                <Gamepad2Icon className="size-4" /> {t("landing.uploader.addonLink")}
-              </a>
-            </p>
-          </Reveal>
-          <Reveal delay={150}>
-            <UploaderPreview />
-          </Reveal>
-        </div>
-      </section>
+      <GlowLine />
 
-      {/* ---------- Nexus addon ---------- */}
-      <section id="addon" className="relative scroll-mt-20 overflow-hidden border-b py-24">
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 lg:grid-cols-2">
-          <Reveal delay={150} className="order-last lg:order-first">
-            <AddonPreview />
-          </Reveal>
-          <Reveal>
-            <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-[var(--brand)] uppercase">
-              {t("landing.addon.eyebrow")}
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t("landing.addon.title")}</h2>
-            <p className="mt-4 text-muted-foreground text-pretty">{t("landing.addon.body")}</p>
-            <ul className="mt-8 space-y-3">
-              {ADDON_POINTS.map((p) => (
-                <li key={p.text} className="flex items-start gap-3 text-sm">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[var(--brand)]/10 text-[var(--brand)]">
-                    <p.icon className="size-3.5" />
-                  </span>
-                  {t(p.text)}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg">
-                <a href={addonUrl}>
-                  <DownloadIcon /> {t("landing.addon.download")}
-                </a>
-              </Button>
-              <span className="text-xs text-muted-foreground">
-                {addonVersion && `v${addonVersion} · `}
-                {t("landing.addon.downloadHint")}
-              </span>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground text-pretty">{t("landing.addon.installHint")}</p>
-          </Reveal>
-        </div>
-      </section>
+      {/* ---------- Uploader and Nexus addon ---------- */}
+      <div className="py-12">
+        <AppSection
+          id="uploader"
+          icon={MonitorIcon}
+          label={t("landing.uploader.eyebrow")}
+          title={t("landing.uploader.title")}
+          body={t("landing.uploader.body")}
+          points={UPLOADER_POINTS}
+          url={uploaderUrl}
+          download={t("landing.uploader.download")}
+          hint={`${uploaderVersion ? `v${uploaderVersion} · ` : ""}${t("landing.uploader.downloadHint")}`}
+          preview={<UploaderPreview />}
+        >
+          {t("landing.uploader.addonTeaser")}{" "}
+          <a href="#addon" className="inline-flex items-center gap-1 font-medium text-foreground hover:text-[var(--brand)]">
+            <Gamepad2Icon className="size-4" /> {t("landing.uploader.addonLink")}
+          </a>
+        </AppSection>
+        <AppSection
+          id="addon"
+          flip
+          icon={Gamepad2Icon}
+          label={t("landing.addon.eyebrow")}
+          title={t("landing.addon.title")}
+          body={t("landing.addon.body")}
+          points={ADDON_POINTS}
+          url={addonUrl}
+          download={t("landing.addon.download")}
+          hint={`${addonVersion ? `v${addonVersion} · ` : ""}${t("landing.addon.downloadHint")}`}
+          preview={<AddonPreview />}
+        >
+          {t("landing.addon.installHint")}
+        </AppSection>
+      </div>
+
+      <GlowLine />
 
       {/* ---------- FAQ ---------- */}
-      <section className="py-24">
-        <div className="mx-auto max-w-3xl px-4">
-          <Reveal>
-            <h2 className="mb-8 text-center text-3xl font-semibold tracking-tight">{t("landing.faq.title")}</h2>
-          </Reveal>
+      <section className="px-4 py-24">
+        <div className="mx-auto max-w-3xl">
+          <SectionHeading title={t("landing.faq.title")} />
           <div className="space-y-3">
-            {FAQ.map((f, i) => (
-              <Reveal key={f.q} delay={i * 70}>
-                <details className="group rounded-xl border bg-card/60 px-5 py-4 open:border-[var(--brand)]/40">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+            {FAQ.map((f) => (
+              <Reveal key={f.q}>
+                <details className="group rounded-xl border bg-deep px-5 py-4 open:border-glow/50">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] [&::-webkit-details-marker]:hidden">
                     {t(f.q)}
-                    <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                    <ChevronDownIcon className="size-4 shrink-0 text-[var(--brand)] transition-transform group-open:rotate-180" />
                   </summary>
-                  <p className="mt-3 text-sm text-muted-foreground text-pretty">{t(f.a)}</p>
+                  <p className="mt-3 text-[15px] text-muted-foreground text-pretty">{t(f.a)}</p>
                 </details>
               </Reveal>
             ))}
@@ -416,25 +447,24 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- Final CTA ---------- */}
-      <section className="px-4 pb-24">
+      <section className="px-4 pb-28">
         <Reveal className="mx-auto max-w-5xl">
-          <div className="landing-border relative overflow-hidden rounded-3xl bg-card px-6 py-16 text-center sm:px-12">
-            <div className="landing-glow pointer-events-none absolute inset-0 opacity-70" />
-            <div className="relative">
-              <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                {t("landing.cta.title")}
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted-foreground text-pretty">{t("landing.cta.body")}</p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button asChild size="lg">
-                  <Link to="/register">
-                    {t("landing.cta.primary")} <ArrowRightIcon />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/login">{t("landing.cta.secondary")}</Link>
-                </Button>
-              </div>
+          <div className="landing-cta flex flex-col items-center rounded-2xl border px-6 pb-16 text-center sm:px-12">
+            <span className="h-18 w-px bg-linear-to-b from-transparent to-glow/60" />
+            <span className="brand-tile mb-7 size-14 rounded-xl">
+              <LogoMark className="size-10" />
+            </span>
+            <h2 className={headingClass}>{t("landing.cta.title")}</h2>
+            <p className="mt-4 max-w-xl text-foreground/80 text-pretty">{t("landing.cta.body")}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg" variant="outline">
+                <Link to="/login">{t("landing.cta.secondary")}</Link>
+              </Button>
+              <Button asChild size="lg">
+                <Link to="/register">
+                  {t("landing.cta.primary")} <ArrowRightIcon />
+                </Link>
+              </Button>
             </div>
           </div>
         </Reveal>

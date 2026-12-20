@@ -18,7 +18,7 @@ const itemClass = (collapsed: boolean, isActive = false) =>
   cn(
     "flex items-center gap-2.5 whitespace-nowrap rounded-md py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
     collapsed ? "justify-center px-0" : "px-3",
-    isActive && "bg-accent text-accent-foreground",
+    isActive && "bg-glow/15 text-foreground shadow-[inset_2px_0_0_var(--glow)]",
   );
 
 /**
@@ -46,7 +46,7 @@ export default function Layout({ children, wide = false }: { children?: ReactNod
   const label = (text: string) => (collapsed ? <span className="sr-only">{text}</span> : text);
 
   return (
-    <div className="flex min-h-svh flex-col md:flex-row">
+    <div className="page-glow flex min-h-svh flex-col md:flex-row">
       {/* Phone: a bar on top. */}
       <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b bg-background/80 px-4 py-3 backdrop-blur md:hidden">
         <Link to="/">
@@ -58,7 +58,7 @@ export default function Layout({ children, wide = false }: { children?: ReactNod
       {/* Desktop: the sidebar. */}
       <aside
         className={cn(
-          "sticky top-0 z-20 hidden h-svh shrink-0 flex-col gap-5 border-r bg-background/95 py-5 backdrop-blur md:flex",
+          "sticky top-0 z-20 hidden h-svh shrink-0 flex-col gap-5 border-r bg-deep py-5 md:flex",
           collapsed ? "w-16 px-2" : "w-64 px-3",
         )}
       >

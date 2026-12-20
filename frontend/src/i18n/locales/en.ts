@@ -116,7 +116,6 @@ export const en = {
       live: "live",
     },
     how: {
-      eyebrow: "How it works",
       title: "From a finished fight to your dashboard — automatically",
       subtitle: "Four steps, and after the first setup you never have to think about them again.",
       step1Title: "Play with ArcDPS",
@@ -131,7 +130,6 @@ export const en = {
         "We read that report, identify the wing, fractal or strike and save a summary to your account. Your dashboard updates within 30 seconds.",
     },
     features: {
-      eyebrow: "Features",
       title: "Everything you want to know after reset",
       clearsTitle: "Weekly & daily clears",
       clearsBody:

@@ -13,7 +13,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 export default function GuestGuideShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="page-glow flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur">
         <div className={cn("mx-auto flex items-center gap-4 px-4 py-3 md:px-8", !wide && "max-w-6xl")}>
           <Link to="/">

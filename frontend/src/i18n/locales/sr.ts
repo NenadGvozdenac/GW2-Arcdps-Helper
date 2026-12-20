@@ -117,7 +117,6 @@ export const sr: Messages = {
       live: "uživo",
     },
     how: {
-      eyebrow: "Kako radi",
       title: "Od završene borbe do tvog pregleda — automatski",
       subtitle: "Četiri koraka, a posle prvog podešavanja više ne moraš da misliš o njima.",
       step1Title: "Igraš sa ArcDPS-om",
@@ -132,7 +131,6 @@ export const sr: Messages = {
         "Čitamo taj izveštaj, prepoznajemo wing, fraktal ili strike i čuvamo sažetak na tvom nalogu. Pregled se osveži za najviše 30 sekundi.",
     },
     features: {
-      eyebrow: "Mogućnosti",
       title: "Sve što želiš da znaš posle reseta",
       clearsTitle: "Nedeljni i dnevni clear",
       clearsBody:
